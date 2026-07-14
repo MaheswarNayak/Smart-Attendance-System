@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Attendance Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="fw-bold mb-1" style="color: var(--text-primary);"><i class="fa-solid fa-square-poll-vertical me-2 text-primary-custom"></i> Admin Dashboard</h2>
+    <p class="text-muted mb-0" style="font-size: 14px;">Manage database records, import lists, and retrieve reports.</p>
+  </div>
+  <a href="/" class="btn btn-outline-primary px-3 py-1.5 rounded-pill" style="font-size: 13px; font-weight: 600;">
+    <i class="fa-solid fa-arrow-left-long me-1"></i> Attendance Log
+  </a>
+</div>
+
+<!-- Stats Section -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="card-box p-4 d-flex align-items-center justify-content-between">
+      <div>
+        <h6 class="text-muted fw-bold mb-1" style="font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;">TOTAL STUDENTS</h6>
+        <h2 class="fw-bold mb-0" style="color: var(--text-primary);">{{ total_students }}</h2>
+      </div>
+      <div class="avatar" style="width: 54px; height: 54px; font-size: 22px; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: var(--border-glass);">
+        <i class="fa-solid fa-user-graduate"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Controls -->
+  <div class="col-md-4">
+    <!-- CSV Upload -->
+    <div class="card-box mb-4">
+      <div class="card-header-bar" style="background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06)); border-bottom: var(--border-glass); padding: 18px 22px;">
+        <h6 class="fw-bold m-0" style="color: var(--text-primary);"><i class="fa-solid fa-file-import me-2 text-primary-custom"></i> Import Students CSV</h6>
+      </div>
+      <div class="p-4">
+        <form action="/admin/upload_csv" method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="csvFile" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">
+              Choose CSV File
+            </label>
+            <input type="file" id="csvFile" name="file" class="form-control" accept=".csv" required>
+          </div>
+          <div class="p-3 mb-4 rounded" style="background: rgba(255,255,255,0.03); border: 1px dashed rgba(255, 255, 255, 0.2); font-size: 12px; color: var(--text-muted);">
+            <p class="mb-1 fw-bold text-secondary"><i class="fa-solid fa-circle-info me-1 text-primary-custom"></i> CSV Import Format:</p>
+            <ul class="mb-0 ps-3">
+              <li>Header row columns: <code>Name</code>, <code>Regd_No</code></li>
+              <li>Encrypted unique entries verified</li>
+              <li>Duplicates skipped automatically</li>
+            </ul>
+          </div>
+          <button type="submit" class="btn-mark w-100">
+            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Bulk Import Students
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Export Attendance -->
+    <div class="card-box">
+      <div class="card-header-bar">
+        <h6 class="fw-bold"><i class="fa-solid fa-file-export me-2 text-primary-custom"></i> Export Attendance</h6>
+      </div>
+      <div class="p-4">
+        <div class="mb-3">
+          <label for="exportDate" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">
+            Select Date Log
+          </label>
+          <input type="date" id="exportDate" class="form-control" value="{{ today_str }}" required>
+        </div>
+        <button id="exportBtn" class="btn btn-primary w-100 py-3" style="background: var(--btn-primary-gradient); border: var(--border-glass); border-radius: 10px; font-weight: 600; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);">
+          <i class="fa-solid fa-file-arrow-down me-1"></i> Download CSV Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Student DB -->
+  <div class="col-md-8">
+    <div class="card-box">
+      <div class="card-header-bar">
+        <h6 class="fw-bold"><i class="fa-solid fa-users-viewfinder me-2 text-primary-custom"></i> Student Database</h6>
+        <span class="header-badge">
+          <i class="fa-solid fa-user-tag me-1"></i> {{ total_students }} registered
+        </span>
+      </div>
+      
+      {% if students %}
+      <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+        <table class="table" style="margin: 0;">
+          <thead style="position: sticky; top: 0; z-index: 10;">
+            <tr>
+              <th>#</th>
+              <th>Student Name</th>
+              <th>Registration Number</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+            <tr>
+              <td style="color: var(--text-muted); font-size: 13px;">{{ loop.index }}</td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="avatar">{{ student.name[0].upper() }}</div>
+                  <span style="font-weight: 600; color: var(--text-primary);">{{ student.name }}</span>
+                </div>
+              </td>
+              <td>
+                <code style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; font-size: 12px; border: var(--border-glass);">
+                  {{ student.regd_no }}
+                </code>
+              </td>
+              <td class="text-end">
+                <form action="/admin/delete_student/{{ student.id }}" method="POST" class="d-inline" onsubmit="return confirm('WARNING: Deleting this student will also permanently purge all their attendance records. Proceed?')">
+                  <button type="submit" class="btn-del" style="border: none; cursor: pointer;">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state py-5">
+        <svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4">
+          <circle cx="75" cy="65" r="45" fill="var(--primary-color)" fill-opacity="0.08" />
+          <path d="M75 35V95" stroke="var(--primary-color)" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round"/>
+          <path d="M45 65H105" stroke="var(--primary-color)" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="75" cy="65" r="12" fill="var(--bg-glass)" stroke="var(--accent-color)" stroke-width="1.5"/>
+          <path d="M71 65L74 68L79 62" stroke="var(--accent-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="mb-1 fw-bold" style="color: var(--text-primary); font-size: 16px;">Student Records Empty</p>
+        <p class="text-muted mb-0" style="font-size: 13.5px;">No students registered in the system yet.</p>
+        <p class="text-muted" style="font-size: 13px;">Please upload a CSV file to begin configuration.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const exportBtn = document.getElementById('exportBtn');
+  const exportDate = document.getElementById('exportDate');
+  
+  if (exportBtn && exportDate) {
+    exportBtn.addEventListener('click', function() {
+      const dateVal = exportDate.value;
+      if (!dateVal) {
+        alert('Please select a date to export.');
+        return;
+      }
+      // Redirect to download the CSV file
+      window.location.href = `/export/${dateVal}`;
+    });
+  }
+});
+</script>
+{% endblock %}

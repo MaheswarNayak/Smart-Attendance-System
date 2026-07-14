@@ -1,0 +1,591 @@
+/* CSS Variables & Themes */
+:root {
+  /* Twilight Haze & Morning Mist Diagonal Gradient */
+  --mesh-bg: linear-gradient(135deg, #D8E2FF 0%, #A7B7E7 50%, #B7D7E8 100%);
+              
+  /* Pure Water Glass Card Settings */
+  --bg-app: #D8E2FF;
+  --bg-glass: rgba(255, 255, 255, 0.45);
+  --bg-glass-hover: rgba(255, 255, 255, 0.6);
+  --border-glass: 1px solid rgba(255, 255, 255, 0.6);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+  
+  /* High contrast Dark Slate typography */
+  --text-primary: #1e293b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  
+  --input-bg: rgba(255, 255, 255, 0.65);
+  --input-border: 1px solid rgba(31, 41, 55, 0.25);
+  --table-header-bg: rgba(167, 183, 231, 0.4);
+  --stat-chip-bg: rgba(255, 255, 255, 0.55);
+  
+  --navbar-bg: rgba(167, 183, 231, 0.6);
+  --navbar-border: 1px solid rgba(255, 255, 255, 0.5);
+  --date-card-bg: rgba(255, 255, 255, 0.45);
+  --date-card-text: #1e293b;
+  --date-card-active-bg: #1e293b;
+  --date-card-active-text: #ffffff;
+  
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --accent-color: #0284c7;
+  
+  --preview-bg: rgba(37, 99, 235, 0.08);
+  --preview-border: #2563eb;
+  
+  --badge-present-bg: rgba(22, 163, 74, 0.15);
+  --badge-present-color: #14532d;
+  --badge-absent-bg: rgba(220, 38, 38, 0.15);
+  --badge-absent-color: #7f1d1d;
+  
+  --btn-primary-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+[data-theme="dark"] {
+  /* Vibrant Deep Dark Mesh Background */
+  --mesh-bg: radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.2) 0px, transparent 50%),
+              radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.25) 0px, transparent 50%),
+              radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.2) 0px, transparent 50%),
+              radial-gradient(at 0% 100%, rgba(59, 130, 246, 0.25) 0px, transparent 50%),
+              linear-gradient(135deg, #090d16 0%, #030310 100%);
+
+  /* Dark Theme Glass System */
+  --bg-app: #090d16;
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --bg-glass-hover: rgba(255, 255, 255, 0.09);
+  --border-glass: 1px solid rgba(255, 255, 255, 0.15);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --input-border: 1px solid rgba(255, 255, 255, 0.1);
+  --table-header-bg: rgba(255, 255, 255, 0.08);
+  --stat-chip-bg: rgba(255, 255, 255, 0.08);
+  
+  --navbar-bg: rgba(255, 255, 255, 0.04);
+  --navbar-border: 1px solid rgba(255, 255, 255, 0.12);
+  --date-card-bg: rgba(255, 255, 255, 0.04);
+  --date-card-text: #cbd5e1;
+  --date-card-active-bg: #2563eb;
+  --date-card-active-text: #ffffff;
+  
+  --primary-color: #3b82f6;
+  --primary-hover: #60a5fa;
+  --accent-color: #38bdf8;
+  
+  --preview-bg: rgba(59, 130, 246, 0.12);
+  --preview-border: #3b82f6;
+  
+  --badge-present-bg: rgba(52, 211, 153, 0.15);
+  --badge-present-color: #a7f3d0;
+  --badge-absent-bg: rgba(248, 113, 113, 0.15);
+  --badge-absent-color: #fca5a5;
+  
+  --btn-primary-gradient: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+/* Core Styles with Smooth transitions */
+* { 
+  font-family: 'Inter', sans-serif; 
+}
+h1, h2, h3, h4, h5, h6 { 
+  font-family: 'Outfit', sans-serif; 
+}
+
+body {
+  background: var(--mesh-bg);
+  background-attachment: fixed;
+  background-size: cover;
+  color: var(--text-secondary);
+  min-height: 100vh;
+  transition: background 0.5s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* Global Transition Rule for smooth hover states & animations */
+.btn, 
+.btn-mark, 
+.btn-del, 
+.date-card, 
+.form-control, 
+.form-select, 
+.card-box, 
+.stat-mini-chip, 
+.badge-present, 
+.badge-absent, 
+input, 
+select, 
+button, 
+a {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Navbar Pure Glassmorphism */
+.top-navbar {
+  background: var(--navbar-bg);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  border-bottom: var(--navbar-border);
+  box-shadow: var(--shadow-glass);
+  padding: 14px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.top-navbar h1 {
+  color: #0f172a;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+}
+.top-navbar span {
+  background: rgba(255, 255, 255, 0.25);
+  color: #0f172a;
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Deeper navbar buttons in light mode */
+.top-navbar .btn-outline-light {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.4);
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+}
+.top-navbar .btn-outline-light:hover {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.main-wrapper {
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+/* Date Cards Slider */
+.date-slider-wrap {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.date-slider-wrap::-webkit-scrollbar { display: none; }
+.date-slider {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+}
+.date-card {
+  width: 110px;
+  background: var(--date-card-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  border: var(--border-glass);
+  box-shadow: var(--shadow-glass);
+  text-decoration: none;
+  display: block;
+  color: var(--date-card-text);
+}
+.date-card:hover {
+  background: var(--bg-glass-hover);
+  transform: translateY(-4px);
+  border-color: var(--primary-color);
+}
+.date-card.active {
+  background: var(--date-card-active-bg);
+  border-color: var(--date-card-active-bg);
+  color: var(--date-card-active-text);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
+}
+.date-card .day-num {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.date-card .month {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.date-card .count-badge {
+  background: var(--stat-chip-bg);
+  color: var(--primary-color);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 8px;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.date-card.active .count-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: none;
+}
+.date-card .today-label {
+  font-size: 10px;
+  color: #10b981;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.date-card.active .today-label { color: #fff; }
+
+/* Pure Glass Card Boxes */
+.card-box {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-radius: 16px;
+  box-shadow: var(--shadow-glass);
+  overflow: hidden;
+  border: var(--border-glass);
+}
+
+/* Highlighted Glass Headers */
+.card-header-bar {
+  padding: 18px 22px;
+  background: rgba(167, 183, 231, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header-bar h6 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+/* Translucent Inputs & Selects */
+.form-control, .form-select {
+  border: var(--input-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  background: var(--bg-glass-hover);
+  color: var(--text-primary);
+}
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* Dropdowns menu option styling inside translucent select */
+.form-select option {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Preview Box with Fade-in Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.student-preview {
+  background: var(--preview-bg);
+  border-left: 4px solid var(--preview-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  display: none;
+}
+.student-preview.show {
+  display: block !important;
+  animation: fadeIn 0.3s ease-in-out forwards;
+}
+.student-preview.already {
+  background: rgba(245, 158, 11, 0.15);
+  border-left-color: #d97706;
+  color: #92400e;
+}
+.student-preview.notfound {
+  background: rgba(239, 68, 68, 0.15);
+  border-left-color: #ef4444;
+  color: #991b1b;
+}
+
+/* Translucent Glass Tables */
+.table thead th {
+  background: var(--table-header-bg);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  border-top: none;
+}
+.table tbody td {
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  vertical-align: middle;
+  border-bottom: var(--border-glass);
+  background: transparent;
+}
+.table tbody tr:hover td { 
+  background: rgba(255, 255, 255, 0.2); 
+}
+.table tbody tr:last-child td { 
+  border-bottom: none; 
+}
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  color: #fff; font-size: 13px; font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; 
+  margin-right: 8px; 
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.badge-present {
+  background: var(--badge-present-bg); color: var(--badge-present-color);
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+.badge-absent {
+  background: var(--badge-absent-bg); color: var(--badge-absent-color);
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.btn-del {
+  background: rgba(220, 38, 38, 0.1); color: #b91c1c;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: 8px; padding: 5px 10px;
+  font-size: 12px; font-weight: 600;
+  text-decoration: none; display: inline-block;
+}
+.btn-del:hover { 
+  background: #dc2626; 
+  color: #fff; 
+  border-color: #dc2626;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.3);
+}
+
+.btn-mark {
+  width: 100%;
+  background: var(--btn-primary-gradient);
+  color: #fff; border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px; padding: 13px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-top: 6px;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+}
+.btn-mark:hover { 
+  opacity: 0.95; 
+  transform: translateY(-2px); 
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+}
+.btn-mark:disabled {
+  opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none;
+}
+
+.empty-state {
+  text-align: center; padding: 50px 20px;
+}
+.empty-state p {
+  color: #0f172a !important;
+}
+
+.alert { 
+  border-radius: 12px; 
+  font-size: 14px; 
+  margin-bottom: 18px; 
+  border: var(--border-glass);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-glass);
+}
+.alert-success {
+  background: rgba(22, 163, 74, 0.15);
+  color: #14532d;
+  border-color: rgba(22, 163, 74, 0.3);
+}
+.alert-danger {
+  background: rgba(220, 38, 38, 0.15);
+  color: #7f1d1d;
+  border-color: rgba(220, 38, 38, 0.3);
+}
+.alert-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #78350f;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+/* Stats mini glass chips */
+.stats-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-mini-chip {
+  background: var(--stat-chip-bg);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  border: var(--border-glass);
+}
+.stat-mini-chip .num {
+  font-size: 20px; font-weight: 700; color: var(--text-primary);
+}
+.stat-mini-chip .lbl {
+  font-size: 10px; color: var(--text-muted); margin-top: 2px;
+  font-weight: 600; text-transform: uppercase;
+}
+
+/* Custom utilities */
+.text-primary-custom { color: var(--accent-color) !important; }
+
+/* Toggle switch styles */
+.theme-switch-wrapper {
+  display: flex;
+  align-items: center;
+}
+.theme-switch {
+  display: inline-block;
+  height: 28px;
+  position: relative;
+  width: 54px;
+  margin: 0;
+}
+.theme-switch input {
+  display: none;
+}
+.slider {
+  background-color: rgba(15, 23, 42, 0.15);
+  bottom: 0;
+  cursor: pointer;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border: var(--border-glass);
+}
+.slider:before {
+  background-color: #fff;
+  bottom: 2px;
+  content: "";
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  width: 22px;
+  z-index: 2;
+}
+.slider.round {
+  border-radius: 34px;
+}
+.slider.round:before {
+  border-radius: 50%;
+}
+.slider .sun-icon {
+  color: #fbbf24;
+  font-size: 12px;
+  z-index: 1;
+}
+.slider .moon-icon {
+  color: #9ca3af;
+  font-size: 12px;
+  z-index: 1;
+}
+input:checked + .slider {
+  background-color: var(--primary-color);
+}
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+code {
+  color: #0369a1 !important;
+}
+
+/* Animated Blobs */
+.blob-container {
+  position: fixed;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.6;
+}
+.blob-1 {
+  background: #D8E2FF;
+  width: 400px;
+  height: 400px;
+  top: -10%;
+  left: -10%;
+  animation: float 10s infinite alternate;
+}
+.blob-2 {
+  background: #B7D7E8;
+  width: 500px;
+  height: 500px;
+  bottom: -10%;
+  right: -10%;
+  animation: float 12s infinite alternate-reverse;
+}
+
+@keyframes float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(80px, 50px) scale(1.1);
+  }
+}
+
+/* Header Badge Contrast Fix */
+.header-badge {
+  background: rgba(255, 255, 255, 0.7) !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+}
+

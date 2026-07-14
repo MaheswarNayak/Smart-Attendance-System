@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Weekly Trend Chart -->
+<div class="card-box mb-4">
+  <div class="card-header-bar">
+    <h6 class="fw-bold"><i class="fa-solid fa-chart-line me-2 text-primary-custom"></i> Weekly Attendance Trend</h6>
+    <span class="header-badge"><i class="fa-solid fa-calendar-week me-1"></i> Mon - Sat</span>
+  </div>
+  <div class="p-4" style="height: 250px; position: relative;">
+    <canvas id="weeklyTrendChart"></canvas>
+  </div>
+</div>
+
+<!-- Date Slider -->
+<div class="card-box mb-4">
+  <div class="card-header-bar">
+    <h6 class="fw-bold"><i class="fa-solid fa-calendar-days me-2 text-primary-custom"></i> Select Date</h6>
+    <span style="font-size:12px; color:var(--text-muted);"><i class="fa-solid fa-hand-pointer me-1"></i> Click a date to view records</span>
+  </div>
+  <div class="p-3">
+    <div class="date-slider-wrap">
+      <div class="date-slider">
+        {% for d in dates %}
+        <a href="/?date={{ d }}"
+           class="date-card {{ 'active' if d == selected_date }}">
+          <div class="day-num">{{ d.strftime('%d') }}</div>
+          <div class="month">{{ d.strftime('%b %Y') }}</div>
+          <div class="count-badge">{{ date_counts.get(d, 0) }} marked</div>
+          {% if d == today %}
+          <div class="today-label"><i class="fa-solid fa-circle-dot me-1" style="font-size: 8px;"></i> Today</div>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- LEFT: Mark Attendance Form (only show for today and if logged in) -->
+  {% if selected_date == today and session.get('logged_in') %}
+  <div class="col-md-4">
+    <div class="card-box">
+      <div style="background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06)); padding:20px 24px 16px; border-bottom: var(--border-glass);">
+        <h6 class="fw-bold m-0" style="color:var(--text-primary);"><i class="fa-solid fa-pen-to-square me-2 text-primary-custom"></i> Mark Attendance</h6>
+        <p class="text-muted mt-1 mb-0" style="font-size:12px;">{{ today.strftime('%d %B %Y') }}</p>
+      </div>
+      <div class="p-4">
+
+        <!-- Stats mini -->
+        <div class="stats-mini">
+          <div class="stat-mini-chip">
+            <div class="num">{{ students|length }}</div>
+            <div class="lbl">Total</div>
+          </div>
+          <div class="stat-mini-chip">
+            <div class="num text-success">
+              {{ records|selectattr('status','equalto','Present')|list|length }}
+            </div>
+            <div class="lbl">Present</div>
+          </div>
+          <div class="stat-mini-chip">
+            <div class="num text-danger">
+              {{ records|selectattr('status','equalto','Absent')|list|length }}
+            </div>
+            <div class="lbl">Absent</div>
+          </div>
+        </div>
+
+        <form action="/mark" method="POST" id="attendanceForm" autocomplete="off">
+          <div class="mb-3">
+            <label for="last4Input" style="font-size:13px; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:8px;">
+              <i class="fa-solid fa-id-card me-2 text-primary-custom"></i> Last 4 Digits of Regd No.
+            </label>
+            <input type="text" name="last4" id="last4Input"
+              class="form-control" placeholder="e.g. 7012"
+              maxlength="4" pattern="[0-9]{4}"
+              required>
+            <div id="studentPreview" class="student-preview"></div>
+          </div>
+          <div class="mb-4">
+            <label for="statusSelect" style="font-size:13px; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:8px;">
+              <i class="fa-solid fa-circle-check me-2 text-primary-custom"></i> Status
+            </label>
+            <select name="status" id="statusSelect" class="form-select">
+              <option value="Present">Present</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-mark" id="markBtn">
+            Mark Attendance <i class="fa-solid fa-chevron-right ms-1" style="font-size: 11px;"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- RIGHT: Attendance Table -->
+  <div class="{{ 'col-md-8' if (selected_date == today and session.get('logged_in')) else 'col-md-12' }}">
+    <div class="card-box">
+      <div class="card-header-bar">
+        <h6 class="fw-bold">
+          <i class="fa-solid fa-chart-simple me-2 text-primary-custom"></i> Attendance Log —
+          {{ selected_date.strftime('%d %B %Y') }}
+          {% if selected_date == today %}
+            <span class="badge bg-success ms-2 px-2.5 py-1" style="font-size:10px; font-weight: 600;">Today</span>
+          {% endif %}
+        </h6>
+        <div class="d-flex align-items-center gap-2">
+          {% if session.get('logged_in') %}
+            {% if records %}
+            <a href="/export/{{ selected_date.strftime('%Y-%m-%d') }}" class="btn btn-sm btn-outline-primary px-3 py-1.5 rounded-pill" style="font-size: 12px; font-weight: 600;">
+              <i class="fa-solid fa-file-csv me-1"></i> Download CSV
+            </a>
+            {% endif %}
+            <a href="/export_weekly_excel" class="btn btn-sm btn-outline-success px-3 py-1.5 rounded-pill" style="font-size: 12px; font-weight: 600;">
+              <i class="fa-solid fa-file-excel me-1"></i> Download Weekly Excel
+            </a>
+          {% endif %}
+          <span class="header-badge">
+            <i class="fa-solid fa-list-ol me-1"></i> {{ records|length }} entries
+          </span>
+        </div>
+      </div>
+
+      {% if records %}
+      <div class="table-responsive">
+        <table class="table" style="margin:0;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Regd No.</th>
+              <th>Status</th>
+              {% if selected_date == today and session.get('logged_in') %}<th>Action</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td style="color:var(--text-muted); font-size:13px;">{{ loop.index }}</td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="avatar">{{ r.student.name[0].upper() }}</div>
+                  <span style="font-weight:600; color:var(--text-primary);">{{ r.student.name }}</span>
+                </div>
+              </td>
+              <td>
+                <code style="background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:6px; font-size:12px; border: var(--border-glass);">
+                  {{ r.student.regd_no }}
+                </code>
+              </td>
+              <td>
+                {% if r.status == 'Present' %}
+                  <span class="badge-present"><i class="fa-solid fa-circle-check me-1" style="font-size: 11px;"></i> Present</span>
+                {% else %}
+                  <span class="badge-absent"><i class="fa-solid fa-circle-xmark me-1" style="font-size: 11px;"></i> Absent</span>
+                {% endif %}
+              </td>
+              {% if selected_date == today and session.get('logged_in') %}
+              <td>
+                <a href="/delete/{{ r.id }}" class="btn-del"
+                   onclick="return confirm('Delete this record?')">
+                  <i class="fa-solid fa-trash-can"></i>
+                </a>
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <!-- Premium Glass-themed SVG Illustration -->
+        <svg width="180" height="150" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4">
+          <circle cx="90" cy="75" r="50" fill="var(--primary-color)" fill-opacity="0.08" />
+          <circle cx="130" cy="40" r="15" fill="var(--accent-color)" fill-opacity="0.15" />
+          <rect x="65" y="25" width="50" height="70" rx="8" fill="var(--input-bg)" stroke="var(--primary-color)" stroke-opacity="0.25" stroke-width="1.5"/>
+          <path d="M80 20H100V27H80V20Z" fill="var(--text-muted)" opacity="0.3"/>
+          <rect x="85" y="17" width="10" height="5" rx="1.5" fill="var(--primary-color)"/>
+          <rect x="75" y="42" width="30" height="3" rx="1.5" fill="var(--text-muted)" opacity="0.3"/>
+          <rect x="75" y="52" width="22" height="3" rx="1.5" fill="var(--text-muted)" opacity="0.3"/>
+          <rect x="75" y="62" width="26" height="3" rx="1.5" fill="var(--text-muted)" opacity="0.3"/>
+          <rect x="75" y="72" width="15" height="3" rx="1.5" fill="var(--text-muted)" opacity="0.3"/>
+          <circle cx="110" cy="85" r="18" fill="var(--bg-glass)" stroke="var(--primary-color)" stroke-opacity="0.3" stroke-width="1.5" />
+          <path d="M106 85L109 88L114 82" stroke="var(--primary-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="110" cy="85" r="18" fill="none" stroke="var(--accent-color)" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 3"/>
+        </svg>
+        <p class="mb-1 fw-bold" style="color: var(--text-primary); font-size: 16px;">No Attendance Records</p>
+        <p class="text-muted" style="font-size:13.5px;">No logs available for {{ selected_date.strftime('%d %B %Y') }}.</p>
+        {% if selected_date == today %}
+          {% if session.get('logged_in') %}
+            <p class="text-muted" style="font-size:13px;">Use the form on the left to start marking attendance.</p>
+          {% else %}
+            <p class="text-muted" style="font-size:13px;">Please <a href="/login" class="text-primary-custom text-decoration-none fw-semibold">login as Admin</a> to manage today's attendance.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Pending Students (only today) -->
+    {% if selected_date == today %}
+    {% set pending_count = students|length - marked_ids|length %}
+    {% if pending_count > 0 %}
+    <div class="card-box mt-4">
+      <div class="card-header-bar">
+        <h6 class="fw-bold"><i class="fa-solid fa-clock-rotate-left me-2 text-danger"></i> Not Marked Yet</h6>
+        <div class="d-flex align-items-center gap-3">
+          {% if session.get('logged_in') %}
+          <form action="/mark_all_absent/{{ selected_date.strftime('%Y-%m-%d') }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to mark all remaining students as Absent?')">
+            <button type="submit" class="btn btn-sm btn-outline-danger px-3 py-1.5 rounded-pill" style="font-size: 12px; font-weight: 600;">
+              <i class="fa-solid fa-user-minus me-1"></i> Mark Remaining as Absent
+            </button>
+          </form>
+          {% endif %}
+          <span class="header-badge">
+            {{ pending_count }} pending
+          </span>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table" style="margin:0;">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Regd No.</th>
+              <th>Last 4</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              {% if s.id not in marked_ids %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="avatar" style="background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.15)); border: var(--border-glass); color: var(--text-primary);">
+                      {{ s.name[0].upper() }}
+                    </div>
+                    <span style="font-weight:600; color:var(--text-primary);">{{ s.name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <code style="background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:6px; font-size:12px; border: var(--border-glass);">
+                    {{ s.regd_no }}
+                  </code>
+                </td>
+                <td>
+                  <code style="background:rgba(239, 68, 68, 0.1); color:#f87171; padding:3px 8px; border-radius:6px; font-size:12px; font-weight:700; border: 1px solid rgba(239, 68, 68, 0.2);">
+                    {{ s.last4 }}
+                  </code>
+                </td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Auto fetch student on last4 input
+  const input = document.getElementById('last4Input');
+  const preview = document.getElementById('studentPreview');
+  const markBtn = document.getElementById('markBtn');
+  
+  let fetchTimeout;
+  
+  input?.addEventListener('input', function() {
+    clearTimeout(fetchTimeout);
+    const val = this.value.strip ? this.value.strip() : this.value.trim();
+  
+    if (val.length < 4) {
+      preview.className = 'student-preview';
+      preview.innerHTML = '';
+      if(markBtn) markBtn.disabled = false;
+      return;
+    }
+  
+    fetchTimeout = setTimeout(() => {
+      const formData = new FormData();
+      formData.append('last4', val);
+  
+      fetch('/fetch_student', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.found) {
+            if (data.already) {
+              preview.className = 'student-preview show already';
+              preview.innerHTML = `
+                <div style="font-size:13px; font-weight:700; color:#fbbf24;"><i class="fa-solid fa-triangle-exclamation me-1"></i> Already Marked!</div>
+                <div style="font-size:13px; color:var(--text-primary); margin-top:4px;">
+                  <strong>${data.name}</strong> — ${data.regd_no}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Status: <span class="badge bg-secondary">${data.status}</span></div>
+              `;
+              if(markBtn) markBtn.disabled = true;
+            } else {
+              preview.className = 'student-preview show';
+              preview.innerHTML = `
+                <div style="font-size:12px; color:var(--accent-color); font-weight:600;"><i class="fa-solid fa-circle-check me-1"></i> Student Found</div>
+                <div style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:4px;">
+                  ${data.name}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted);">${data.regd_no}</div>
+              `;
+              if(markBtn) markBtn.disabled = false;
+            }
+          } else {
+            preview.className = 'student-preview show notfound';
+            preview.innerHTML = `
+              <div style="font-size:13px; font-weight:700; color:#f87171;"><i class="fa-solid fa-circle-xmark me-1"></i> Student Not Found</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                No student matches digits "${val}"
+              </div>
+            `;
+            if(markBtn) markBtn.disabled = true;
+          }
+        });
+    }, 400);
+  });
+
+  // Chart.js initialization
+  const chartCtx = document.getElementById('weeklyTrendChart').getContext('2d');
+  const chartLabels = {{ weekly_days|tojson }};
+  const chartData = {{ weekly_trends|tojson }};
+  
+  const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+  const chartGridColor = isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.08)';
+  const chartTextColor = isDarkTheme ? '#cbd5e1' : '#1e293b';
+  
+  new Chart(chartCtx, {
+    type: 'bar',
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        label: 'Present Count',
+        data: chartData,
+        backgroundColor: 'rgba(37, 99, 235, 0.45)',
+        borderColor: 'rgba(255, 255, 255, 0.6)',
+        borderWidth: 1.5,
+        borderRadius: 6,
+        hoverBackgroundColor: 'rgba(37, 99, 235, 0.65)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: isDarkTheme ? 'rgba(17, 24, 39, 0.85)' : 'rgba(255, 255, 255, 0.85)',
+          titleColor: isDarkTheme ? '#fff' : '#0f172a',
+          bodyColor: isDarkTheme ? '#cbd5e1' : '#334155',
+          borderColor: 'rgba(255, 255, 255, 0.15)',
+          borderWidth: 1
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            color: chartTextColor,
+            font: {
+              family: 'Inter',
+              weight: '600'
+            }
+          }
+        },
+        y: {
+          grid: {
+            color: chartGridColor
+          },
+          ticks: {
+            color: chartTextColor,
+            stepSize: 5,
+            beginAtZero: true
+          }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

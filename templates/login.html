@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Login - Attendance Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 60px;">
+  <div class="col-md-5 col-lg-4">
+    <div class="card-box">
+      <div style="background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06)); padding: 28px 24px; text-align: center; border-bottom: var(--border-glass);">
+        <div class="avatar mb-3" style="width: 50px; height: 50px; font-size: 20px; border: var(--border-glass); background: linear-gradient(135deg, var(--primary-color), var(--accent-color));">
+          <i class="fa-solid fa-fingerprint"></i>
+        </div>
+        <h4 class="fw-bold mb-1" style="color: var(--text-primary); font-size: 18px;">Admin Portal</h4>
+        <p class="text-muted mb-0" style="font-size: 12px; font-weight: 500;">Secure login using cryptographic check</p>
+      </div>
+      <div class="p-4">
+        <form action="/login" method="POST" autocomplete="on">
+          <div class="mb-3">
+            <label for="username" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">
+              <i class="fa-solid fa-user me-1 text-primary-custom"></i> Username
+            </label>
+            <input type="text" id="username" name="username" class="form-control" placeholder="Enter admin username" autocomplete="username" required autofocus>
+          </div>
+          <div class="mb-4">
+            <label for="current-password" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">
+              <i class="fa-solid fa-key me-1 text-primary-custom"></i> Password
+            </label>
+            <div class="input-group">
+              <input type="password" id="current-password" name="password" class="form-control" placeholder="Enter admin password" autocomplete="current-password" required>
+              <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border: var(--input-border); border-left: none; border-radius: 0 10px 10px 0; background: var(--input-bg); color: var(--text-muted);">
+                <i class="fa-solid fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-mark w-100 py-3">
+            Verify & Sign In
+          </button>
+          <div class="text-center mt-3">
+            <a href="/" class="text-decoration-none text-muted" style="font-size: 13px;">
+              <i class="fa-solid fa-arrow-left-long me-1"></i> Back to Attendance
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const togglePasswordBtn = document.getElementById('togglePassword');
+  const passwordInput = document.getElementById('current-password');
+  const eyeIcon = document.getElementById('eyeIcon');
+  
+  if (togglePasswordBtn && passwordInput && eyeIcon) {
+    togglePasswordBtn.addEventListener('click', function() {
+      // Toggle type attribute
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      
+      // Toggle eye icon
+      if (type === 'text') {
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+      } else {
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
